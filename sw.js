@@ -1,5 +1,5 @@
 // PokéBuild Service Worker: アプリシェルとデータをキャッシュし、オフラインでも基本分析を使えるようにする
-const CACHE = 'pokebuild-v1';
+const CACHE = 'pokebuild-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './data/pokemon.json', './data/usage.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS).catch(() => {})).then(() => self.skipWaiting()));
