@@ -34,8 +34,13 @@ USAGE_PATH = ROOT / "data" / "usage.json"
 DB_PATH = ROOT / "data" / "pokemon.json"
 UA = {"User-Agent": "PokeBuild/1.0 (personal non-commercial project; scheduled fetch)"}
 
-# Champions Battle Stadium Singles / Regulation M-C（cutoff は優先順）
-FORMAT_BASE = "gen9championsbssregmc"
+# Champions Battle Stadium Singles（cutoff は優先順）
+# レギュレーションM-Dは2026-12-02開始。2026-12以降の月はM-D形式を優先し、
+# 見つからなければM-C形式にフォールバックする（形式名の確定前でも止まらないため）
+def format_bases(month):
+    if month >= "2026-12":
+        return ["gen9championsbssregmd", "gen9championsbssregmc"]
+    return ["gen9championsbssregmc"]
 CUTOFFS = [1630, 1500, 0]
 
 # Showdown 表記 → PokeAPI slug の例外対応（直接変換で一致しないもの）
@@ -138,7 +143,8 @@ def main():
             print(f"月 {month} は既存データ({existing_month})以下なので上書きしません。")
             return 0
         for cutoff in CUTOFFS:
-            fmt = f"{FORMAT_BASE}-{cutoff}"
+          for base in format_bases(month):
+            fmt = f"{base}-{cutoff}"
             url = f"https://www.smogon.com/stats/{month}/chaos/{fmt}.json"
             try:
                 chaos = fetch(url)
@@ -175,11 +181,12 @@ def main():
                     "slug": slug,
                 })
             battles = info.get("number of battles")
+            reg_label = "M-D" if base.endswith("regmd") else "M-C"
             doc = {
                 "format": "singles",
-                "regulation": "M-C",
+                "regulation": reg_label,
                 "season": f"Smogon {month}",
-                "source": "Smogon公式統計（Pokémon Showdown）Champions BSS Reg M-C",
+                "source": f"Smogon公式統計（Pokémon Showdown）Champions BSS Reg {reg_label}",
                 "source_url": url,
                 "source_stats_month": month,
                 "period": f"{month} 集計分（cutoff {cutoff}"
